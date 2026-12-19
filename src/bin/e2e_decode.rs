@@ -1,4 +1,4 @@
-//! End-to-end decode driver (Slice 6): read a whole TIFF file (path in argv[1]) as raw bytes,
+//! End-to-end decode driver (Slice 6): read a whole TIFF file (path in `argv[1]`) as raw bytes,
 //! decode it with the `#![forbid(unsafe_code)]` Rust path, and print the differential line —
 //! byte-for-byte matching `cref/_e2e_ref.c`'s output for the same file.
 
