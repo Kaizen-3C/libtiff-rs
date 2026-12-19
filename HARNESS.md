@@ -25,7 +25,7 @@ The Rust port and upstream libtiff 4.7.0, driven by the same op-script driver, p
 4. Compile and run over `tests/vectors/tiff_inputs.txt`; byte-compare the C output against the
    Rust `differential_driver` and the checked-in golden.
 
-CI runs this on every commit, so "byte-identical to upstream" is re-proven from libtiff's own
+CI runs this on every commit, so "byte-identical driver output" is re-checked from libtiff's own
 code, not taken on faith.
 
 ## The op-script format
@@ -34,12 +34,32 @@ Each stdin line is a codec-tagged op — `P <occ> <hex>` (PackBits), `T <maxpixe
 (Thunder), `N <occ> <scanline> <iw> <hex>` (NeXT), `L <occ> <hex>` (LZW). The driver dispatches
 to the matching decoder and prints:
 
-- `R <ret> <occ> <fnv> <rawcc>` — decoder return code (1 ok / 0 error), requested size, FNV-1a
-  of the decoded output buffer (the decoder zeroes the tail on short/erroneous input, so the
-  hash is always defined), and `tif_rawcc` after decode (input bytes left unconsumed)
+- `R <ret> <occ> <fnv> <rawcc>` — decoder return code (1 ok / 0 error), output length, FNV-1a
+  of the decoded output buffer (both drivers zero the buffer before decoding, so the hash is
+  always defined), and `tif_rawcc` after decode (input bytes left unconsumed)
 - a `.` separator line
 
 Full op semantics are documented at the top of `cref/_driver.c`.
+
+### What the codec check compares
+
+The two drivers' stdout is compared byte for byte. For the codec envelopes that stdout carries, per
+case, the return code, the output length, the input left unconsumed and a **32-bit FNV-1a digest of
+the whole decoded buffer**, not the decoded bytes themselves. So for the 538 + 7,295 codec cases,
+"byte-identical" here means the drivers' printed output is identical, and the decoded buffers are
+shown equal up to that digest:
+
+- An accidental digest collision on a wrong buffer has odds of about 1 in 4.3 billion per case
+  (about 2 in a million across all 7,833 codec cases), so it is not a practical gap, but it is not a
+  byte-for-byte comparison of the pixels.
+- Both drivers zero the output buffer before decoding, so the check cannot tell whether a decoder
+  wrote zeros or left those bytes untouched. For example, upstream's zero-fill of the output tail
+  after a short input (mirrored in `src/rle.rs`) is not observable here. The return code and the
+  unconsumed-input count catch many, but not all, such differences.
+
+The end-to-end decode check (`scripts/e2e_check.sh`) does compare decoded pixels in full against
+the real libtiff, for NONE, PackBits and LZW over 12 files. Thunder and NeXT rely on the digest
+check alone.
 
 ## Corpus validity
 
