@@ -11,7 +11,7 @@ below) — not a clean-room rewrite, a checked drop-in. The entire crate is **`#
 A TIFF file decodes to pixels in safe Rust, byte-for-byte identical to what `libtiff` itself
 produces (see **End-to-end decode** below). The pieces underneath — the codec decoders, the
 directory/IFD parser, and the strip geometry — are each checked against the unmodified upstream C
-over an adversarial test envelope, re-provable from the sha256-pinned release.
+over an adversarial test envelope, re-checkable from the sha256-pinned release.
 
 ## What's implemented and checked
 
@@ -25,7 +25,7 @@ over an adversarial test envelope, re-provable from the sha256-pinned release.
 | **Strip/tile geometry** — `TIFFNumberOfStrips`/`…Tiles` (count multiply-overflow) | `geometry` | **20,743**-case near-exhaustive boundary sweep |
 | **End-to-end decode** — header → directory → tags → strip read → codec → pixels | `decode` | **12/12** byte-identical **vs the real `libtiff`** |
 
-Every layer's differential is re-provable from the upstream tarball. The IFD and geometry surfaces
+Every layer's differential can be re-run from the upstream tarball. The IFD and geometry surfaces
 are also hardened with coverage-guided **differential fuzzing** (safe Rust vs. unmodified C under
 AddressSanitizer); a reproducible 4-hour, ~7.6-billion-execution soak across the IFD surface ran
 clean — zero crashes, zero differential mismatches, across independent runs (see `FUZZING.md`).

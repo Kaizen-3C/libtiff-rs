@@ -1,5 +1,6 @@
 //! libtiff 4.7.0 LZW decoder (LZWSetupDecode + LZWPreDecode + LZWDecode from tif_lzw.c),
-//! ported verbatim-in-behavior and differentially checked against upstream (see HARNESS.md).
+//! ported verbatim-in-behavior and differentially checked against upstream
+//! ([what the check compares](https://github.com/Kaizen-3C/libtiff-rs/blob/main/HARNESS.md#what-the-codec-check-compares)).
 
 // The decode function mirrors upstream tif_lzw.c's goto-state-machine + code-table structure,
 // which produces a few benign machine-generated patterns (running-position dead stores across

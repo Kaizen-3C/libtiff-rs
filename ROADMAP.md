@@ -28,7 +28,7 @@ check against the pinned upstream C — so "done" is objectively checkable, not 
 ## Later — the harder surfaces (explicitly sequenced after the native decode path)
 
 The native decode path above is the lowest-novelty, highest-value slice and comes first. The
-surfaces below are more involved and are taken on incrementally, each still gated on byte-identical
+surfaces below are more involved and are taken on incrementally, each still gated on a differential
 equivalence to the C:
 
 3. **Remaining native codecs** — chiefly **CCITT Group 3 / Group 4 fax** (`tif_fax3.c`), a

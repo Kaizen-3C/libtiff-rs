@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end decode check (Slice 6), re-provable from the pinned libtiff 4.7.0 source:
+# End-to-end decode check (Slice 6), re-runnable from the pinned libtiff 4.7.0 source:
 #   1. build a minimal static libtiff.a (all optional codecs/deps OFF — core decode needs none)
 #   2. build the ORACLE (cref/_e2e_ref.c, links real libtiff) + the GENERATOR (cref/_e2e_gen.c)
 #   3. build the Rust decoder (bin e2e_decode, #![forbid(unsafe_code)])
