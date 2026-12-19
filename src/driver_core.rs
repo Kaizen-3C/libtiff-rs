@@ -140,17 +140,16 @@ fn sha256_hex(buf: &[u8]) -> String {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
         0x5be0cd19,
     ];
-    let mut chunks = buf.chunks_exact(64);
-    for block in &mut chunks {
+    let (blocks, rest) = buf.as_chunks::<64>();
+    for block in blocks {
         sha256_block(&mut h, block);
     }
-    let rest = chunks.remainder();
     let mut tail = [0u8; 128];
     tail[..rest.len()].copy_from_slice(rest);
     tail[rest.len()] = 0x80;
     let tl = if rest.len() < 56 { 64 } else { 128 };
     tail[tl - 8..tl].copy_from_slice(&((buf.len() as u64) * 8).to_be_bytes());
-    for block in tail[..tl].chunks_exact(64) {
+    for block in tail[..tl].as_chunks::<64>().0 {
         sha256_block(&mut h, block);
     }
     h.iter().map(|x| format!("{:08x}", x)).collect()
