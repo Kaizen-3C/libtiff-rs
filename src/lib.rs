@@ -27,5 +27,5 @@ pub mod geometry;
 pub mod lzw;
 pub mod rle;
 
-pub use lzw::{lzw_decode, lzw_decode_filled};
+pub use lzw::lzw_decode;
 pub use rle::{next_decode_mem, packbits_decode, thunder_decode};

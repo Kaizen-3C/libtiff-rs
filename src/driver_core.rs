@@ -3,7 +3,8 @@
 //! there's no risk of the fuzz oracle drifting from the checked driver. Mirrors
 //! `cref/_driver.c`'s per-line dispatch; see `HARNESS.md` for the op-script format.
 
-use crate::{lzw_decode_filled, next_decode_mem, packbits_decode, thunder_decode};
+use crate::lzw::lzw_decode_filled;
+use crate::{next_decode_mem, packbits_decode, thunder_decode};
 
 const MAXBUF: usize = 1 << 20;
 
@@ -134,7 +135,7 @@ fn sha256_block(h: &mut [u32; 8], p: &[u8]) {
 }
 
 /// SHA-256 (FIPS 180-4) of the whole buffer as 64 lowercase hex digits, matching
-/// `sha256_hex` in `cref/_driver.c`, so the differential compares every output byte.
+/// `sha256_hex` in `cref/_driver.c`: a 256-bit digest of every output byte.
 fn sha256_hex(buf: &[u8]) -> String {
     let mut h: [u32; 8] = [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,

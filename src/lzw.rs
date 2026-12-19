@@ -113,7 +113,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
 
 /// As [`lzw_decode`], but the output buffer starts filled with `fill` instead of zero. The
 /// differential driver uses a non-zero fill so bytes the decoder leaves unwritten are visible.
-pub fn lzw_decode_filled(raw: &[u8], occ0: usize, fill: u8) -> (i32, Vec<u8>, i64) {
+pub(crate) fn lzw_decode_filled(raw: &[u8], occ0: usize, fill: u8) -> (i32, Vec<u8>, i64) {
     let n = raw.len();
     let output = vec![fill; occ0];
 

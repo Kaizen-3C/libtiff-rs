@@ -63,7 +63,8 @@ public `lzw_decode` always starts from a zeroed buffer, so its output was unaffe
 is now explicit and checked (74 curated and 384 widened cases fail without it).
 
 The end-to-end decode check (`scripts/e2e_check.sh`) also compares decoded pixels in full against
-the real libtiff, for NONE, PackBits and LZW over 12 files.
+the real libtiff, for NONE, PackBits and LZW over 12 files. Thunder and NeXT rely on the SHA-256
+check alone.
 
 ## Corpus validity
 
