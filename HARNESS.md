@@ -41,6 +41,24 @@ to the matching decoder and prints:
 
 Full op semantics are documented at the top of `cref/_driver.c`.
 
+### What the codec check compares
+
+The two drivers' stdout is compared byte for byte. For the codec envelopes that stdout carries, per
+case, the return code, the requested length, the input left unconsumed and a **32-bit FNV-1a digest
+of the whole decoded buffer**, not the decoded bytes themselves. So for the 538 + 7,295 codec cases,
+"byte-identical" means identical driver output, and the decoded buffers are shown equal up to that
+digest:
+
+- An accidental digest collision on a wrong buffer has odds of about 1 in 4.3 billion per case
+  (about 2 in a million across all 7,833 codec cases), so it is not a practical gap, but it is not a
+  byte-for-byte comparison of the pixels.
+- Both drivers zero the output buffer before decoding and digest the full requested length. A port
+  that stopped early on an all-zero output, with the same return code, would digest the same; the
+  unconsumed-input count is what still separates those cases.
+
+The end-to-end decode check (`scripts/e2e_check.sh`) does compare decoded pixels in full against
+the real libtiff.
+
 ## Corpus validity
 
 Valid streams (LZW, PackBits) are produced by encoders verified to round-trip through the C
