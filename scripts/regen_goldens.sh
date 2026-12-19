@@ -7,6 +7,9 @@
 #      them with cref/_prelude.c (the minimal TIFF shim) and cref/_driver.c (dispatching driver)
 #   3. compile, run over tests/vectors/tiff_inputs.txt, byte-compare against the Rust
 #      differential_driver and the checked-in golden.
+#   4. generate the widened envelope (scripts/gen_wide_vectors.py), check its sha256, and do the
+#      same byte-compare against tests/vectors/tiff_wide_golden.txt, plus the round-trip check
+#      of every well-formed stream in it.
 # Exits nonzero on any mismatch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -55,4 +58,27 @@ if cmp -s "$BUILD/tiff_c.out" "$BUILD/tiff_gold.norm"; then
 else
   echo "FAIL tiff: upstream-built C != checked-in golden"; fail=1
 fi
+
+# The widened envelope: generated (seeded, deterministic) rather than checked in, because some
+# lines are ~2 MB of hex. The sha256 pins the generator's output; the claims check proves every
+# stream the generator calls well-formed round-trips through the upstream C decoders.
+echo "== generating the widened codec envelope (scripts/gen_wide_vectors.py)"
+python scripts/gen_wide_vectors.py gen "$BUILD/tiff_wide_inputs.txt" "$BUILD/tiff_wide_claims.txt"
+(cd "$BUILD" && sha256sum -c "../../tests/vectors/tiff_wide_inputs.sha256") || fail=1
+winp="$BUILD/tiff_wide_inputs.txt"
+wgold=tests/vectors/tiff_wide_golden.txt
+"$BUILD/cref_driver" < "$winp" | tr -d '\r' > "$BUILD/tiff_wide_c.out"
+"$RUST_DRV"          < "$winp" | tr -d '\r' > "$BUILD/tiff_wide_rs.out"
+tr -d '\r' < "$wgold" > "$BUILD/tiff_wide_gold.norm"
+if cmp -s "$BUILD/tiff_wide_c.out" "$BUILD/tiff_wide_rs.out"; then
+  echo "OK  tiff-wide: upstream-built C == Rust ($(wc -l < "$winp") cases)"
+else
+  echo "FAIL tiff-wide: upstream-built C != Rust"; fail=1
+fi
+if cmp -s "$BUILD/tiff_wide_c.out" "$BUILD/tiff_wide_gold.norm"; then
+  echo "OK  tiff-wide: upstream-built C == checked-in golden"
+else
+  echo "FAIL tiff-wide: upstream-built C != checked-in golden"; fail=1
+fi
+python scripts/gen_wide_vectors.py check "$BUILD/tiff_wide_claims.txt" "$BUILD/tiff_wide_c.out" || fail=1
 exit $fail
