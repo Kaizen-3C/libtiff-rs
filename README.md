@@ -5,8 +5,8 @@
 [![license: libtiff](https://img.shields.io/badge/license-libtiff-blue.svg)](LICENSE)
 
 A memory-safe Rust reimplementation of libtiff 4.7.0's **TIFF decode path**, built bottom-up and
-**differentially checked byte-identical to the upstream C** — not a clean-room rewrite, a proven
-drop-in. The entire crate is **`#![forbid(unsafe_code)]`**.
+**differentially checked against the upstream C** (decoded pixels byte-identical end to end; see
+below) — not a clean-room rewrite, a checked drop-in. The entire crate is **`#![forbid(unsafe_code)]`**.
 
 A TIFF file decodes to pixels in safe Rust, byte-for-byte identical to what `libtiff` itself
 produces (see **End-to-end decode** below). The pieces underneath — the codec decoders, the
@@ -51,7 +51,8 @@ production decoder.
 The crate was not reviewed into correctness — it was **measured** into it. For each layer, the
 unmodified upstream C (re-sliced from the sha256-pinned `tiff-4.7.0.tar.gz`) and the Rust port are
 driven by an identical op-script / structured-input harness over a declared envelope, and their
-complete observable output is byte-compared. Valid inputs are generated so the corpus is genuinely
+driver output is byte-compared (for the codecs, a digest of each decoded buffer; see
+[HARNESS.md](HARNESS.md#what-the-codec-check-compares)). Valid inputs are generated so the corpus is genuinely
 well-formed where it claims to be and genuinely hostile (truncation, corruption, overflow triggers,
 pure-garbage fuzz) where it claims to be. `cargo test` replays the checked-in goldens. The `scripts/`
 harnesses rebuild the C reference from upstream and re-prove the differential — `regen_goldens.sh`
