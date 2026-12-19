@@ -60,7 +60,7 @@ else
 fi
 
 # The widened envelope: generated (seeded, deterministic) rather than checked in, because some
-# lines are ~2 MB of hex. The sha256 pins the generator's output; the claims check proves every
+# lines are ~2 MB of hex. The sha256 pins the generator's output; the claims check checks that every
 # stream the generator calls well-formed round-trips through the upstream C decoders.
 echo "== generating the widened codec envelope (scripts/gen_wide_vectors.py)"
 python scripts/gen_wide_vectors.py gen "$BUILD/tiff_wide_inputs.txt" "$BUILD/tiff_wide_claims.txt"

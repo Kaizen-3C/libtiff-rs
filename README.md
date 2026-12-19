@@ -11,7 +11,7 @@ below) — not a clean-room rewrite, a checked drop-in. The entire crate is **`#
 A TIFF file decodes to pixels in safe Rust, byte-for-byte identical to what `libtiff` itself
 produces (see **End-to-end decode** below). The pieces underneath — the codec decoders, the
 directory/IFD parser, and the strip geometry — are each checked against the unmodified upstream C
-over an adversarial test envelope, re-provable from the sha256-pinned release.
+over an adversarial test envelope, re-checkable from the sha256-pinned release.
 
 ## What's implemented and checked
 
@@ -25,7 +25,7 @@ over an adversarial test envelope, re-provable from the sha256-pinned release.
 | **Strip/tile geometry** — `TIFFNumberOfStrips`/`…Tiles` (count multiply-overflow) | `geometry` | **20,743**-case near-exhaustive boundary sweep |
 | **End-to-end decode** — header → directory → tags → strip read → codec → pixels | `decode` | **12/12** byte-identical **vs the real `libtiff`** |
 
-Every layer's differential is re-provable from the upstream tarball. The IFD and geometry surfaces
+Every layer's differential can be re-run from the upstream tarball. The IFD and geometry surfaces
 are also hardened with coverage-guided **differential fuzzing** (safe Rust vs. unmodified C under
 AddressSanitizer); a reproducible 4-hour, ~7.6-billion-execution soak across the IFD surface ran
 clean — zero crashes, zero differential mismatches, across independent runs (see `FUZZING.md`).
@@ -34,16 +34,16 @@ clean — zero crashes, zero differential mismatches, across independent runs (s
 
 `decode::decode_tiff(&file_bytes)` parses a TIFF header, reads its directory, extracts the geometry
 and codec tags, reads each strip, and dispatches to the checked codec — producing the same pixel
-bytes `TIFFReadEncodedStrip` produces. `scripts/e2e_check.sh` proves this from first principles: it
+bytes `TIFFReadEncodedStrip` produces. `scripts/e2e_check.sh` checks this from first principles: it
 builds a minimal static `libtiff` from the pinned 4.7.0 source, decodes a matrix of generated TIFFs
 (little- and big-endian × uncompressed / PackBits / LZW × single-, multi-, and partial-strip
 layouts) with **both** the real library and this crate, and byte-compares. Current result: **12/12
 identical**.
 
-**Scope of the current decode path** (deliberately minimal, proven end-to-end): classic TIFF, 8-bit
+**Scope of the current decode path** (deliberately minimal, checked end-to-end): classic TIFF, 8-bit
 contiguous samples, single-plane, Compression NONE / PackBits / LZW. Not yet covered: tiles, BigTIFF
 end-to-end, the predictors (`tif_predict.c`), sub-8-bit / >8-bit samples, planar-separate, and the
-remaining codecs (e.g. CCITT fax) — the breadth that turns this from a proven core into a full
+remaining codecs (e.g. CCITT fax) — the breadth that turns this from a checked core into a full
 production decoder.
 
 ## How the check works
@@ -55,7 +55,7 @@ driver output is byte-compared (for the codecs, a digest of each decoded buffer;
 [HARNESS.md](HARNESS.md#what-the-codec-check-compares)). Valid inputs are generated so the corpus is genuinely
 well-formed where it claims to be and genuinely hostile (truncation, corruption, overflow triggers,
 pure-garbage fuzz) where it claims to be. `cargo test` replays the checked-in goldens. The `scripts/`
-harnesses rebuild the C reference from upstream and re-prove the differential — `regen_goldens.sh`
+harnesses rebuild the C reference from upstream and re-run the differential — `regen_goldens.sh`
 for the codecs, `e2e_check.sh` for the end-to-end decode. **Both run in CI on every commit.** The
 end-to-end job builds a minimal static `libtiff` from the pinned tarball and byte-compares its pixel
 output against this crate's.

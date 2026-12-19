@@ -1,8 +1,8 @@
 # Roadmap
 
 `libtiff-rs` is building a memory-safe, differentially-checked drop-in for libtiff's decode path,
-bottom-up. Every item ships as checked, fuzzed, CI-gated code with its own byte-identical
-differential proof against the pinned upstream C — so "done" is objectively checkable, not asserted.
+bottom-up. Every item ships as checked, fuzzed, CI-gated code with its own differential
+check against the pinned upstream C — so "done" is objectively checkable, not asserted.
 
 ## Done
 
@@ -12,7 +12,7 @@ differential proof against the pinned upstream C — so "done" is objectively ch
   and hardened with a multi-hour differential fuzz soak (see `FUZZING.md`).
 - **Strip/tile geometry** — `TIFFNumberOfStrips`/`…Tiles` count arithmetic — near-exhaustive boundary
   sweep, checked.
-- **End-to-end decode (minimal)** — header → directory → tags → strip read → codec → pixels, proven
+- **End-to-end decode (minimal)** — header → directory → tags → strip read → codec → pixels, checked
   byte-identical to a real libtiff across little/big-endian × NONE/PackBits/LZW × single/multi/partial
   strip layouts.
 
@@ -28,7 +28,7 @@ differential proof against the pinned upstream C — so "done" is objectively ch
 ## Later — the harder surfaces (explicitly sequenced after the native decode path)
 
 The native decode path above is the lowest-novelty, highest-value slice and comes first. The
-surfaces below are more involved and are taken on incrementally, each still gated on byte-identical
+surfaces below are more involved and are taken on incrementally, each still gated on a differential
 equivalence to the C:
 
 3. **Remaining native codecs** — chiefly **CCITT Group 3 / Group 4 fax** (`tif_fax3.c`), a
