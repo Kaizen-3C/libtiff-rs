@@ -34,7 +34,7 @@ Each stdin line is a codec-tagged op — `P <occ> <hex>` (PackBits), `T <maxpixe
 (Thunder), `N <occ> <scanline> <iw> <hex>` (NeXT), `L <occ> <hex>` (LZW). The driver dispatches
 to the matching decoder and prints:
 
-- `R <ret> <occ> <fnv> <rawcc>` — decoder return code (1 ok / 0 error), requested size, FNV-1a
+- `R <ret> <occ> <fnv> <rawcc>` — decoder return code (1 ok / 0 error), output length, FNV-1a
   of the decoded output buffer (both drivers zero the buffer before decoding, so the hash is
   always defined), and `tif_rawcc` after decode (input bytes left unconsumed)
 - a `.` separator line
