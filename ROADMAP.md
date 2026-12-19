@@ -6,7 +6,7 @@ check against the pinned upstream C — so "done" is objectively checkable, not 
 
 ## Done
 
-- **Codec decoders** — LZW, PackBits, Thunder, NeXT — 538/538 curated and 7,295/7,295 widened cases match libtiff 4.7.0 (return code, length, unconsumed input and a 32-bit digest of each decoded buffer), in CI.
+- **Codec decoders** — LZW, PackBits, Thunder, NeXT — 538/538 curated and 7,295/7,295 widened cases match libtiff 4.7.0 (return code, length, unconsumed input and SHA-256 of each decoded buffer), in CI.
 - **Directory / IFD parser core** — typed entry readers, offset/size-overflow and bounds guards,
   directory scan, tag value arrays, strip offset/bytecount arrays, BigTIFF 64-bit offsets — checked
   and hardened with a multi-hour differential fuzz soak (see `FUZZING.md`).

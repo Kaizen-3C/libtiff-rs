@@ -108,8 +108,14 @@ fn too_short_buffer(
 }
 
 pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
+    lzw_decode_filled(raw, occ0, 0)
+}
+
+/// As [`lzw_decode`], but the output buffer starts filled with `fill` instead of zero. The
+/// differential driver uses a non-zero fill so bytes the decoder leaves unwritten are visible.
+pub fn lzw_decode_filled(raw: &[u8], occ0: usize, fill: u8) -> (i32, Vec<u8>, i64) {
     let n = raw.len();
-    let output = vec![0u8; occ0];
+    let output = vec![fill; occ0];
 
     if n >= 2 && raw[0] == 0 && (raw[1] & 1) != 0 {
         return (0, output, n as i64);
@@ -137,6 +143,17 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
     let mut op_pos: usize = 0;
     let mut occ: i64 = occ0 as i64;
 
+    // Upstream LZWDecode zeroes the rest of the request on every decode-error exit
+    // (`memset(op, 0, occ)` at "Not enough data", `no_eoi` and `error_code`). The port's buffers
+    // used to start zeroed, which hid a missing fill; with a caller-chosen fill it must be explicit.
+    macro_rules! fail_zeroed {
+        ($rawcc:expr) => {{
+            let end = (op_pos + occ.max(0) as usize).min(output.len());
+            output[op_pos.min(end)..end].fill(0);
+            return (0, output, $rawcc);
+        }};
+    }
+
     if occ == 0 {
         return (1, output, (n - bp_pos) as i64);
     }
@@ -153,7 +170,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
         ) {
             Some(c) => c,
             None => {
-                return (0, output, n as i64);
+                fail_zeroed!(n as i64);
             }
         };
 
@@ -162,7 +179,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
             let fe = free_entp;
             if code_u >= fe {
                 if code_u != fe {
-                    return (0, output, n as i64);
+                    fail_zeroed!(n as i64);
                 }
                 let v = table[oldcodep as usize].firstchar;
                 table[fe as usize].value = v;
@@ -286,7 +303,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
         } else if code < 256 {
             let code_u = code as i32;
             if code_u > free_entp {
-                return (0, output, n as i64);
+                fail_zeroed!(n as i64);
             }
             let fe = free_entp;
             table[fe as usize].next = oldcodep;
@@ -344,7 +361,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
                         }
                     }
                     None => {
-                        return (0, output, n as i64);
+                        fail_zeroed!(n as i64);
                     }
                 }
             }
@@ -352,7 +369,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
                 break 'begin;
             }
             if code2 > CODE_EOI {
-                return (0, output, n as i64);
+                fail_zeroed!(n as i64);
             }
             output[op_pos] = code2 as u8;
             op_pos += 1;
@@ -368,7 +385,7 @@ pub fn lzw_decode(raw: &[u8], occ0: usize) -> (i32, Vec<u8>, i64) {
 
     let rawcc_left = (n - bp_pos) as i64;
     if occ > 0 {
-        return (0, output, rawcc_left);
+        fail_zeroed!(rawcc_left);
     }
     (1, output, rawcc_left)
 }

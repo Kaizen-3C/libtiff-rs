@@ -22,6 +22,7 @@ Usage:
   python3 scripts/gen_wide_vectors.py gen   <inputs_out> <claims_out>
   python3 scripts/gen_wide_vectors.py check <claims> <c_output>
 """
+import hashlib
 import sys
 
 M64 = (1 << 64) - 1
@@ -53,11 +54,9 @@ class Rng:
         return bytes(out[:n])
 
 
-def fnv32(b):
-    h = 2166136261
-    for x in b:
-        h = ((h ^ x) * 16777619) & 0xFFFFFFFF
-    return h
+def sha256_hex(b):
+    # The drivers print the SHA-256 of the whole decoded buffer (cref/_driver.c, src/driver_core.rs).
+    return hashlib.sha256(b).hexdigest()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -446,7 +445,7 @@ class Cases:
         self.claims.append(f"{label}\t{claim if claim else '-'}")
 
     def valid(self, line, label, expected):
-        self.add(line, label, f"V {fnv32(expected):08x}")
+        self.add(line, label, f"V {sha256_hex(expected)}")
 
 
 def hx(b):
@@ -778,12 +777,12 @@ def check(claims_path, c_out_path):
         label, claim = cl.split("\t")
         if claim == "-":
             continue
-        _, fnv = claim.split()
-        if rec[1] != "1" or rec[3] != fnv:
+        _, digest = claim.split()
+        if rec[1] != "1" or rec[3] != digest:
             bad += 1
             if bad <= 20:
-                print(f"FAIL claim: {label}: C gave ret={rec[1]} fnv={rec[3]}, encoder expects "
-                      f"ret=1 fnv={fnv}")
+                print(f"FAIL claim: {label}: C gave ret={rec[1]} sha256={rec[3]}, encoder expects "
+                      f"ret=1 sha256={digest}")
     n = sum(1 for c in claims if not c.endswith("\t-"))
     if bad:
         print(f"FAIL claims: {bad} of {n} well-formed cases do not round-trip through the C")

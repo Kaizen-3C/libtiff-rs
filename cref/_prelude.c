@@ -13,8 +13,9 @@
      T <maxpixels> <hex>           ThunderDecode  (output = (maxpixels+1)/2 bytes, 4bpp)
      N <occ> <scanline> <iw> <hex> NeXTDecode     (occ output bytes; scanline size; imagewidth)
      L <occ> <hex>                 LZWDecode      (occ = output bytes)
-   Output per line:  R <ret> <outbytes> <fnv> <rawcc_left>   then a "." separator.
-   (Decoders zero the output tail on short/erroneous input, so the FNV is always defined.)
+   Output per line:  R <ret> <outbytes> <sha256> <rawcc_left>   then a "." separator.
+   (The driver pre-fills the output buffer with 0xA5, so the SHA-256 of the whole buffer is always
+   defined, and bytes a decoder leaves unwritten differ from bytes it writes as zero.)
    The port must reproduce stdout exactly. */
 
 #include <stdio.h>

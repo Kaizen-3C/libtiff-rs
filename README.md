@@ -17,7 +17,7 @@ over an adversarial test envelope, re-checkable from the sha256-pinned release.
 
 | Layer | Module | Differential check (vs the upstream libtiff 4.7.0 C) |
 |---|---|---|
-| **Codec decoders** — LZW (`tif_lzw.c`), PackBits/Thunder/NeXT (`tif_packbits`/`_thunder`/`_next.c`) | `lzw`, `rle` | **538/538** curated + **7,295/7,295** widened cases (up to 1 MiB of output, full LZW table fill): identical return code, output length, input left unconsumed and 32-bit FNV-1a digest of the whole decoded buffer ([what that covers](HARNESS.md#what-the-codec-check-compares)); re-checked **in CI every commit** (`regen_goldens.sh`) |
+| **Codec decoders** — LZW (`tif_lzw.c`), PackBits/Thunder/NeXT (`tif_packbits`/`_thunder`/`_next.c`) | `lzw`, `rle` | **538/538** curated + **7,295/7,295** widened cases (up to 1 MiB of output, full LZW table fill): identical return code, output length, input left unconsumed and SHA-256 of the whole decoded buffer ([what that covers](HARNESS.md#what-the-codec-check-compares)); re-checked **in CI every commit** (`regen_goldens.sh`) |
 | **IFD entry readers** — typed value promotion + the offset/size-overflow & `tif_size` bounds core | `dirread` | **1692** cases byte-identical |
 | **Directory scan** — `TIFFFetchDirectory` (entry-count/offset overflow guards, BigTIFF) | `dirread` | **25**-case adversarial envelope |
 | **Tag value arrays** — `TIFFReadDirEntryByteArray`/`…Array` (2 GB size-sanity, multiply-overflow) | `dirread` | **26**-case |
@@ -51,7 +51,7 @@ production decoder.
 The crate was not reviewed into correctness — it was **measured** into it. For each layer, the
 unmodified upstream C (re-sliced from the sha256-pinned `tiff-4.7.0.tar.gz`) and the Rust port are
 driven by an identical op-script / structured-input harness over a declared envelope, and their
-driver output is byte-compared (for the codecs, a digest of each decoded buffer; see
+driver output is byte-compared (for the codecs, the SHA-256 of each decoded buffer; see
 [HARNESS.md](HARNESS.md#what-the-codec-check-compares)). Valid inputs are generated so the corpus is genuinely
 well-formed where it claims to be and genuinely hostile (truncation, corruption, overflow triggers,
 pure-garbage fuzz) where it claims to be. `cargo test` replays the checked-in goldens. The `scripts/`
