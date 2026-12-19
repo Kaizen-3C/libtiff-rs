@@ -34,9 +34,10 @@ Each stdin line is a codec-tagged op — `P <occ> <hex>` (PackBits), `T <maxpixe
 (Thunder), `N <occ> <scanline> <iw> <hex>` (NeXT), `L <occ> <hex>` (LZW). The driver dispatches
 to the matching decoder and prints:
 
-- `R <ret> <occ> <fnv> <rawcc>` — decoder return code (1 ok / 0 error), output length, FNV-1a
-  of the decoded output buffer (both drivers zero the buffer before decoding, so the hash is
-  always defined), and `tif_rawcc` after decode (input bytes left unconsumed)
+- `R <ret> <occ> <sha256> <rawcc>` — decoder return code (1 ok / 0 error), output length,
+  SHA-256 of the whole decoded output buffer (both drivers pre-fill the buffer with `0xA5` before
+  decoding, so the hash is always defined), and `tif_rawcc` after decode (input bytes left
+  unconsumed)
 - a `.` separator line
 
 Full op semantics are documented at the top of `cref/_driver.c`.
@@ -44,21 +45,25 @@ Full op semantics are documented at the top of `cref/_driver.c`.
 ### What the codec check compares
 
 The two drivers' stdout is compared byte for byte. For the codec envelopes that stdout carries, per
-case, the return code, the output length, the input left unconsumed and a **32-bit FNV-1a digest of
-the whole decoded buffer**, not the decoded bytes themselves. So for the 538 + 7,295 codec cases,
-"byte-identical" here means the drivers' printed output is identical, and the decoded buffers are
-shown equal up to that digest:
+case, the return code, the output length, the input left unconsumed and the **SHA-256 of the whole
+decoded buffer**. So for the 538 + 7,295 codec cases, the decoded buffers are compared through
+SHA-256 rather than printed in full (some cases decode to 1 MiB):
 
-- An accidental digest collision on a wrong buffer has odds of about 1 in 4.3 billion per case
-  (about 2 in a million across all 7,833 codec cases), so it is not a practical gap, but it is not a
-  byte-for-byte comparison of the pixels.
-- Both drivers zero the output buffer before decoding, so the check cannot tell whether a decoder
-  wrote zeros or left those bytes untouched. For example, upstream's zero-fill of the output tail
-  after a short input (mirrored in `src/rle.rs`) is not observable here. The return code and the
-  unconsumed-input count catch many, but not all, such differences.
+- Two different buffers with the same SHA-256 would be a SHA-256 collision, which is not a
+  practical concern.
+- Both drivers pre-fill the output buffer with `0xA5`, not zero, so a decoder that leaves bytes
+  unwritten is distinguishable from one that writes zeros. Upstream's zero-fill of the output tail
+  after a short or bad input (mirrored in `src/rle.rs` and `src/lzw.rs`) is therefore part of what
+  is compared.
 
-The end-to-end decode check (`scripts/e2e_check.sh`) does compare decoded pixels in full against
-the real libtiff, for NONE, PackBits and LZW over 12 files. Thunder and NeXT rely on the digest
+Until 2026-12 the drivers printed a 32-bit FNV-1a digest and zeroed the buffer first. Moving to
+SHA-256 and a non-zero fill showed one gap the zeroed buffer had hidden: on its decode-error exits
+the port's LZW decoder did not zero the rest of the request, as upstream's `LZWDecode` does. The
+public `lzw_decode` always starts from a zeroed buffer, so its output was unaffected; the zero-fill
+is now explicit and checked (74 curated and 384 widened cases fail without it).
+
+The end-to-end decode check (`scripts/e2e_check.sh`) also compares decoded pixels in full against
+the real libtiff, for NONE, PackBits and LZW over 12 files. Thunder and NeXT rely on the SHA-256
 check alone.
 
 ## Corpus validity

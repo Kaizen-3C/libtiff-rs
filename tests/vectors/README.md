@@ -13,6 +13,14 @@ round-trips through the upstream C decoders. See `HARNESS.md`, "The widened enve
 
 ## Provenance notes
 
+### SHA-256 of the full output (2026-12)
+
+The `R` lines' third field changed from a 32-bit FNV-1a digest to the SHA-256 of the whole decoded
+buffer, and both drivers now pre-fill that buffer with `0xA5` instead of zero (see `HARNESS.md`,
+"What the codec check compares"). Both golden files were regenerated from the upstream-built C.
+Only that field changed: return code, output length and unconsumed input are identical to the
+previous goldens on all 538 + 7,295 cases, and `regen_goldens.sh` re-attests `C == Rust == golden`.
+
 ### LZW code-width boundary correction
 
 The generator behind the LZW vectors previously increased the code width one code too early — at

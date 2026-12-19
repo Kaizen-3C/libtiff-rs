@@ -11,7 +11,7 @@ the project maintainable by more than one person — anyone can re-run the check
 1. **The crate stays `#![forbid(unsafe_code)]`.** No exceptions in the library.
 2. **Every change keeps the differential green.** A ported function's driver output must stay
    identical to the verbatim upstream C's over the declared envelope (for the codecs that output
-   is a digest of each decoded buffer; see `HARNESS.md`, "What the codec check compares"). If you
+   is the SHA-256 of each decoded buffer; see `HARNESS.md`, "What the codec check compares"). If you
    change behavior, you change it to match libtiff, and you show the differential still passes.
 3. **New behavior comes with new differential coverage.** If you add a codec, tag path, or geometry
    case, add the corresponding vectors so the new surface is checked, not just exercised.

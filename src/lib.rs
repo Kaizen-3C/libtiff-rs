@@ -5,7 +5,7 @@
 //!   - [`rle`]  : PackBits, Thunder, and NeXT (tif_packbits.c / tif_thunder.c / tif_next.c)
 //!
 //! Each is differentially checked against the upstream C build: identical return code, length,
-//! unconsumed input and digest of each decoded buffer ([what the codec check compares](https://github.com/Kaizen-3C/libtiff-rs/blob/main/HARNESS.md#what-the-codec-check-compares)).
+//! unconsumed input and SHA-256 of each decoded buffer ([what the codec check compares](https://github.com/Kaizen-3C/libtiff-rs/blob/main/HARNESS.md#what-the-codec-check-compares)).
 //! PackBits and LZW also decode byte-identical pixels end to end against the real libtiff.
 //!
 //! These are libtiff's separable, pure-C, untrusted-input decompressors; their bounds
