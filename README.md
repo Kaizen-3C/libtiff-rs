@@ -17,7 +17,7 @@ over an adversarial test envelope, re-provable from the sha256-pinned release.
 
 | Layer | Module | Differential check (vs the upstream libtiff 4.7.0 C) |
 |---|---|---|
-| **Codec decoders** — LZW (`tif_lzw.c`), PackBits/Thunder/NeXT (`tif_packbits`/`_thunder`/`_next.c`) | `lzw`, `rle` | **538/538** cases byte-identical; re-proven **in CI every commit** (`regen_goldens.sh`) |
+| **Codec decoders** — LZW (`tif_lzw.c`), PackBits/Thunder/NeXT (`tif_packbits`/`_thunder`/`_next.c`) | `lzw`, `rle` | **538/538** curated + **7,295/7,295** widened cases (up to 1 MiB of output, full LZW table fill) byte-identical; re-proven **in CI every commit** (`regen_goldens.sh`) |
 | **IFD entry readers** — typed value promotion + the offset/size-overflow & `tif_size` bounds core | `dirread` | **1692** cases byte-identical |
 | **Directory scan** — `TIFFFetchDirectory` (entry-count/offset overflow guards, BigTIFF) | `dirread` | **25**-case adversarial envelope |
 | **Tag value arrays** — `TIFFReadDirEntryByteArray`/`…Array` (2 GB size-sanity, multiply-overflow) | `dirread` | **26**-case |

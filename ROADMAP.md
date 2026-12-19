@@ -6,7 +6,7 @@ differential proof against the pinned upstream C — so "done" is objectively ch
 
 ## Done
 
-- **Codec decoders** — LZW, PackBits, Thunder, NeXT — 538/538 byte-identical vs libtiff 4.7.0, in CI.
+- **Codec decoders** — LZW, PackBits, Thunder, NeXT — 538/538 curated and 7,295/7,295 widened cases byte-identical vs libtiff 4.7.0, in CI.
 - **Directory / IFD parser core** — typed entry readers, offset/size-overflow and bounds guards,
   directory scan, tag value arrays, strip offset/bytecount arrays, BigTIFF 64-bit offsets — checked
   and hardened with a multi-hour differential fuzz soak (see `FUZZING.md`).
