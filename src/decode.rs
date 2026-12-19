@@ -6,7 +6,7 @@
 //!   → strip geometry ([`geometry`], Slice 5) → per-strip codec dispatch to the checked
 //!     PackBits / LZW / uncompressed decoders → assembled pixel buffer.
 //!
-//! Scope (the *minimal* end-to-end that proves the pipeline against real libtiff): classic TIFF,
+//! Scope (the *minimal* end-to-end that checks the pipeline against real libtiff): classic TIFF,
 //! little- or big-endian, single-plane (PlanarConfig=1), 8-bit samples, Compression NONE / PackBits
 //! / LZW, single- or multi-strip. Checked byte-identical to `libtiff.a`'s `TIFFReadEncodedStrip`
 //! output over a generated envelope (see `cref/_e2e_ref.c`). Deliberately not yet: tiles, BigTIFF,

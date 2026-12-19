@@ -1,8 +1,8 @@
 # Roadmap
 
 `libtiff-rs` is building a memory-safe, differentially-checked drop-in for libtiff's decode path,
-bottom-up. Every item ships as checked, fuzzed, CI-gated code with its own byte-identical
-differential proof against the pinned upstream C — so "done" is objectively checkable, not asserted.
+bottom-up. Every item ships as checked, fuzzed, CI-gated code with its own differential
+check against the pinned upstream C — so "done" is objectively checkable, not asserted.
 
 ## Done
 
@@ -12,7 +12,7 @@ differential proof against the pinned upstream C — so "done" is objectively ch
   and hardened with a multi-hour differential fuzz soak (see `FUZZING.md`).
 - **Strip/tile geometry** — `TIFFNumberOfStrips`/`…Tiles` count arithmetic — near-exhaustive boundary
   sweep, checked.
-- **End-to-end decode (minimal)** — header → directory → tags → strip read → codec → pixels, proven
+- **End-to-end decode (minimal)** — header → directory → tags → strip read → codec → pixels, checked
   byte-identical to a real libtiff across little/big-endian × NONE/PackBits/LZW × single/multi/partial
   strip layouts.
 

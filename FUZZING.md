@@ -74,7 +74,7 @@ Then, on the actual first fuzz run:
    `tif_scanlinesize`), so they can never disagree; this was purely an artifact of the test
    driver's own inconsistent clamping. Fixed by clamping `maxpixels` itself (not just the
    derived buffer size) identically in `cref/_driver.c`, `cref/_fuzzlib_driver.c`, and
-   `driver_core.rs` — re-verified 538/538 byte-identical against the pinned tarball after the
+   `driver_core.rs` — re-verified 538/538 matching driver output against the pinned tarball after the
    change (this is a change to the checked C reference and the checked Rust driver, not just
    a fuzz-only wrapper).
 

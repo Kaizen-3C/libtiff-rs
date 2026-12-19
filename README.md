@@ -34,16 +34,16 @@ clean — zero crashes, zero differential mismatches, across independent runs (s
 
 `decode::decode_tiff(&file_bytes)` parses a TIFF header, reads its directory, extracts the geometry
 and codec tags, reads each strip, and dispatches to the checked codec — producing the same pixel
-bytes `TIFFReadEncodedStrip` produces. `scripts/e2e_check.sh` proves this from first principles: it
+bytes `TIFFReadEncodedStrip` produces. `scripts/e2e_check.sh` checks this from first principles: it
 builds a minimal static `libtiff` from the pinned 4.7.0 source, decodes a matrix of generated TIFFs
 (little- and big-endian × uncompressed / PackBits / LZW × single-, multi-, and partial-strip
 layouts) with **both** the real library and this crate, and byte-compares. Current result: **12/12
 identical**.
 
-**Scope of the current decode path** (deliberately minimal, proven end-to-end): classic TIFF, 8-bit
+**Scope of the current decode path** (deliberately minimal, checked end-to-end): classic TIFF, 8-bit
 contiguous samples, single-plane, Compression NONE / PackBits / LZW. Not yet covered: tiles, BigTIFF
 end-to-end, the predictors (`tif_predict.c`), sub-8-bit / >8-bit samples, planar-separate, and the
-remaining codecs (e.g. CCITT fax) — the breadth that turns this from a proven core into a full
+remaining codecs (e.g. CCITT fax) — the breadth that turns this from a checked core into a full
 production decoder.
 
 ## How the check works
@@ -55,7 +55,7 @@ driver output is byte-compared (for the codecs, a digest of each decoded buffer;
 [HARNESS.md](HARNESS.md#what-the-codec-check-compares)). Valid inputs are generated so the corpus is genuinely
 well-formed where it claims to be and genuinely hostile (truncation, corruption, overflow triggers,
 pure-garbage fuzz) where it claims to be. `cargo test` replays the checked-in goldens. The `scripts/`
-harnesses rebuild the C reference from upstream and re-prove the differential — `regen_goldens.sh`
+harnesses rebuild the C reference from upstream and re-run the differential — `regen_goldens.sh`
 for the codecs, `e2e_check.sh` for the end-to-end decode. **Both run in CI on every commit.** The
 end-to-end job builds a minimal static `libtiff` from the pinned tarball and byte-compares its pixel
 output against this crate's.

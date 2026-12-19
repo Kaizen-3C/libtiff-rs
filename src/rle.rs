@@ -1,6 +1,6 @@
 //! libtiff 4.7.0 RLE-family codec decoders: PackBitsDecode (tif_packbits.c),
-//! ThunderDecode (tif_thunder.c), NeXTDecode (tif_next.c) — each ported and checked
-//! byte-identical to upstream. See README for the differential methodology.
+//! ThunderDecode (tif_thunder.c), NeXTDecode (tif_next.c) — each ported and
+//! differentially checked against upstream. See HARNESS.md for what the check compares.
 
 // PackBits
 pub fn packbits_decode(inbuf: &[u8], buf: &mut [u8]) -> (i32, i64) {
